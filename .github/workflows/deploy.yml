@@ -40,9 +40,9 @@ jobs:
 
       - name: Restart service
         run: |
-          sudo systemctl restart voicechatjoiner
+          sudo systemctl restart voicechatjoiner.service
           sleep 5
-          systemctl is-active --quiet voicechatjoiner || {
+          systemctl is-active --quiet voicechatjoiner.service || {
             journalctl -u voicechatjoiner -n 50 --no-pager
             exit 1
           }
