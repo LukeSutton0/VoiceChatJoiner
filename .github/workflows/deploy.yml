@@ -1,0 +1,48 @@
+name: Deploy to Raspberry Pi
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Linux]
+    env:
+      APP_DIR: /opt/voicechatjoiner
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync code to app directory
+        run: |
+          rsync -a --delete \
+            --exclude '.git' --exclude '.github' \
+            --exclude '.env' --exclude '.venv' \
+            ./ "$APP_DIR/"
+
+      - name: Install dependencies
+        run: |
+          cd "$APP_DIR"
+          [ -d .venv ] || python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+
+      - name: Check .env exists
+        run: |
+          if [ ! -f "$APP_DIR/.env" ]; then
+            echo "::error::$APP_DIR/.env is missing. Create it on the Pi (see .env.example)."
+            exit 1
+          fi
+
+      - name: Restart service
+        run: |
+          sudo systemctl restart voicechatjoiner
+          sleep 5
+          systemctl is-active --quiet voicechatjoiner || {
+            journalctl -u voicechatjoiner -n 50 --no-pager
+            exit 1
+          }
