@@ -69,22 +69,25 @@ async def on_voice_state_update(
     if before.channel is None and after.channel is not None:
         embed = make_embed(
             member,
-            f"🔊 {member.display_name} joined {after.channel.name}, "
-            f"User {member.id}, Voice Channel {after.channel.id}",
+            f"🔊 {member.display_name} joined {after.channel.name}\n"
+            f"{member.mention}\n"
+            f"{after.channel.mention}",
             discord.Colour.green(),
         )
     elif before.channel is not None and after.channel is not None:
         embed = make_embed(
             member,
-            f"🔀 {member.display_name} moved from {before.channel.name} to {after.channel.name}, "
-            f"User {member.id}, From Channel {before.channel.id}, To Channel {after.channel.id}",
+            f"🔀 {member.display_name} moved from {before.channel.name} to {after.channel.name}\n"
+            f"{member.mention}\n"
+            f"{before.channel.mention} → {after.channel.mention}",
             discord.Colour.blue(),
         )
     elif ANNOUNCE_LEAVES:
         embed = make_embed(
             member,
-            f"🔇 {member.display_name} left {before.channel.name}, "
-            f"User {member.id}, Voice Channel {before.channel.id}",
+            f"🔇 {member.display_name} left {before.channel.name}\n"
+            f"{member.mention}\n"
+            f"{before.channel.mention}",
             discord.Colour.red(),
         )
     else:
